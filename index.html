@@ -476,6 +476,7 @@ function vTeacher(){
   var h='<div class="card"><h2>มุมมองครู / นักวิจัย</h2>'+
    '<div class="row"><div>การเชื่อมต่อ AI: '+(live?'<span class="pill ok">ตั้งค่า proxy แล้ว</span>':'<span class="pill warn">โหมดสำรอง (ยังไม่ตั้ง proxyUrl)</span>')+'</div>'+
    '<div class="row fit">'+(live?'<button data-act="ping">ทดสอบการเชื่อมต่อ</button>':'')+'<label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400;flex-wrap:wrap"><input type="checkbox" data-act="brain" style="width:auto;min-height:0"'+(S.brain?' checked':'')+'> แสดงวินิจฉัย AI</label></div></div>'+
+   (live&&!CONFIG.roomCode?'<label for="room">รหัสห้อง (ใช้ทดสอบการเชื่อมต่อ)</label><input id="room" data-act="room" autocomplete="off" value="'+esc(DB.prefs.room||'')+'">':'')+
    (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
    '<h3>รวมไฟล์จากนักเรียน</h3><input type="file" id="imp" accept=".json,application/json" multiple>'+
    '<div class="row fit" style="margin-top:10px"><button data-act="csvT">ดาวน์โหลด CSV: ทุกเทิร์นสนทนา (สำหรับลงรหัส)</button><button data-act="csvS">ดาวน์โหลด CSV: สรุปรายเซสชัน</button><button data-act="startdemo">ทดลองเป็นนักเรียน</button><button data-act="home">กลับ</button></div></div>';
