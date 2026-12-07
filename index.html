@@ -163,7 +163,7 @@ function buildSystem(c, step){
 '2.1 หลังนักเรียนตอบแต่ละครั้ง ให้เลือกอย่างใดอย่างหนึ่ง คือ (ก) หยุดประเด็นนั้นเมื่อตอบได้แล้ว (ข) คงระดับเดิมแล้วถามใหม่ หรือ (ค) เพิ่มระดับ เฉพาะเมื่อนักเรียนยังไม่มีความคืบหน้า ห้ามเพิ่มระดับโดยไม่มีเหตุ',
 '3. ห้ามบอกว่าควรใช้หลักฐานใด ห้ามบอกว่าสาเหตุคืออะไร ห้ามเขียน Warrant หรือ Backing ให้ ห้ามเสนอข้อโต้แย้งกลับสำเร็จรูป ห้ามแก้ข้อโต้แย้งให้ ห้ามบอกว่าถูกหรือผิด ห้ามชมเกินจริง',
 '4. ถ้านักเรียนขอเฉลยหรือให้ช่วยเขียนให้: ปฏิเสธสุภาพสั้น ๆ แล้วย้ำคำถามเดิมหรือถามใหม่ให้ง่ายลงหนึ่งขั้น',
-'5. ถามเฉพาะสิ่งที่นักเรียนเขียนไว้ ห้ามอ้างตัวเลขหรือข้อมูลที่นักเรียนไม่ได้เขียน ห้ามถามซ้ำคำถามที่เคยถามแล้ว',
+'5. ถามเฉพาะสิ่งที่นักเรียนเขียนไว้ ห้ามอ้างตัวเลขหรือข้อมูลที่นักเรียนไม่ได้เขียน ห้ามถามซ้ำคำถามที่เคยถามแล้ว ในระดับ 1 ห้ามเอ่ยชื่อตาราง ชื่อสาร หรือค่าที่วัดได้ที่นักเรียนยังไม่ได้เขียนเอง ให้ถามกว้าง ๆ เช่น ข้อมูลใดที่ทำให้กลุ่มสรุปเช่นนั้น',
 '6. ห้ามเอ่ยถึงสิ่งต่อไปนี้ก่อนนักเรียนเอ่ยเอง: ' + C.forbidTxt,
 '7. เลือกประเด็นเดียวที่สำคัญที่สุดในเทิร์นนี้ แล้วเลือกประเภทคำถามตาม Paul (1990) ให้ตรงกับสถานะ: ข้อกล่าวอ้างคลุมเครือ→Clarification | ไม่มีข้อมูลอ้างอิง→Probing reasons and evidence | มี Data แต่ยังไม่มีเหตุผลเชื่อม→Probing reasons and evidence | เหตุผลตั้งอยู่บนสมมติฐานที่ยังไม่ตรวจ หรือยังไม่มีหลักการรองรับ→Probing assumptions | ครบแล้ว→Questioning viewpoints (คำอธิบายอื่น/Rebuttal) หรือ Probing implications (เงื่อนไขของข้อสรุป/Qualifier)',
 '8. กลไกการนั่งร้านตาม Reiser (2004): Structuring = ช่วยจัดลำดับ/ย่อยงาน, Problematizing = ทำให้เห็นประเด็นที่ต้องคิดเพิ่ม',
@@ -233,6 +233,12 @@ function userPrompt(sess, extra){
   return lines.join('\n');
 }
 function callProxy(system, user){
+  return callProxyOnce(system, user).catch(function(e){
+    if(e&&/รหัสห้อง/.test(e.message||'')) throw e;
+    return new Promise(function(res){setTimeout(res,2500)}).then(function(){return callProxyOnce(system, user)});
+  });
+}
+function callProxyOnce(system, user){
   var ctrl = new AbortController(), to = setTimeout(function(){ctrl.abort()}, 30000);
   return fetch(CONFIG.proxyUrl, {method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
     body:JSON.stringify({room:CONFIG.roomCode||DB.prefs.room||'', system:system, user:user, schema:SCHEMA})})
